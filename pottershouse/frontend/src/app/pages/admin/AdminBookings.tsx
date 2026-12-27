@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { BookingDTO, fetchAdminBookings } from "../../lib/api";
+import { getToken } from "../../lib/auth";
+import { toast } from "sonner";
 
 const PAGE_SIZE = 20;
 
@@ -60,6 +62,34 @@ export default function AdminBookings() {
     };
   }, [page, searchQuery, statusFilter]);
 
+  const exportCsv = async () => {
+    const params = new URLSearchParams();
+    if (statusFilter !== "all") params.set("status", statusFilter);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    const qs = params.toString() ? `?${params.toString()}` : "";
+
+    try {
+      const res = await fetch(`/api/v1/admin/bookings.csv${qs}`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+        credentials: "include"
+      });
+      if (!res.ok) {
+        toast.error("Failed to export CSV.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "bookings.csv";
+      anchor.click();
+      URL.revokeObjectURL(url);
+      toast.success("Bookings exported.");
+    } catch {
+      toast.error("Failed to export CSV.");
+    }
+  };
+
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
@@ -92,6 +122,13 @@ export default function AdminBookings() {
             <option value="completed">Completed</option>
             <option value="cancelled">Cancelled</option>
           </select>
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="px-3 py-2 rounded bg-stone-900 text-white text-sm hover:bg-stone-700"
+          >
+            Export CSV
+          </button>
         </div>
       </div>
 

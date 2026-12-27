@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from "react";
 import {
+  ApiError,
   TestimonialDTO,
   createAdminTestimonial,
-  fetchAdminTestimonials
+  deleteAdminTestimonial,
+  fetchAdminTestimonials,
+  updateAdminTestimonial
 } from "../../lib/api";
+import { toast } from "sonner";
 
 export default function AdminTestimonials() {
   const [items, setItems] = useState<TestimonialDTO[]>([]);
@@ -19,15 +23,41 @@ export default function AdminTestimonials() {
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    const created = await createAdminTestimonial({
-      customer_name: customerName.trim(),
-      content: content.trim(),
-      published
-    });
-    setItems((prev) => [created, ...prev]);
-    setCustomerName("");
-    setContent("");
-    setPublished(false);
+    try {
+      const created = await createAdminTestimonial({
+        customer_name: customerName.trim(),
+        content: content.trim(),
+        published
+      });
+      setItems((prev) => [created, ...prev]);
+      setCustomerName("");
+      setContent("");
+      setPublished(false);
+      toast.success("Testimonial created.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action failed.");
+    }
+  };
+
+  const togglePublished = async (item: TestimonialDTO) => {
+    try {
+      const updated = await updateAdminTestimonial(item.id, { published: !item.published });
+      setItems((prev) => prev.map((current) => (current.id === item.id ? updated : current)));
+      toast.success(updated.published ? "Testimonial published." : "Testimonial unpublished.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action failed.");
+    }
+  };
+
+  const remove = async (item: TestimonialDTO) => {
+    if (!window.confirm(`Delete the testimonial from ${item.customer_name}?`)) return;
+    try {
+      await deleteAdminTestimonial(item.id);
+      setItems((prev) => prev.filter((current) => current.id !== item.id));
+      toast.success("Testimonial deleted.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action failed.");
+    }
   };
 
   return (
@@ -49,7 +79,17 @@ export default function AdminTestimonials() {
           <div key={t.id} className="border-b border-stone-200 py-3">
             <p className="text-stone-900 font-medium">{t.customer_name}</p>
             <p className="text-stone-600 text-sm">{t.content}</p>
-            <p className="text-xs text-stone-500">{t.published ? "Published" : "Draft"}</p>
+            <div className="flex items-center justify-between gap-3 mt-2">
+              <p className="text-xs text-stone-500">{t.published ? "Published" : "Draft"}</p>
+              <div className="space-x-2">
+                <button type="button" onClick={() => togglePublished(t)} className="text-sm text-[#c83d26] hover:underline">
+                  {t.published ? "Unpublish" : "Publish"}
+                </button>
+                <button type="button" onClick={() => remove(t)} className="text-sm text-red-600 hover:underline">
+                  Delete
+                </button>
+              </div>
+            </div>
           </div>
         ))}
       </div>

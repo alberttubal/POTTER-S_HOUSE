@@ -1,12 +1,15 @@
 import json
 import os
+import re
 from functools import lru_cache
 
 import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
+from PIL import Image, UnidentifiedImageError
 
 ALLOWED_MIME = {"image/jpeg", "image/png", "image/webp"}
+ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 MAX_SIZE = 5 * 1024 * 1024
 
 
@@ -101,11 +104,27 @@ def build_public_url(key):
     return f"https://{bucket}.s3.amazonaws.com/{key}"
 
 
-def validate_upload(mime_type, size):
+def sanitize_filename(filename):
+    base = os.path.basename(filename or "upload")
+    cleaned = re.sub(r"[^A-Za-z0-9._-]", "_", base)
+    return cleaned[:120] or "upload"
+
+
+def validate_upload(mime_type, size, file_obj=None):
     if mime_type not in ALLOWED_MIME:
         raise ValueError("invalid_mime_type")
-    if size > MAX_SIZE:
+    if size <= 0 or size > MAX_SIZE:
         raise ValueError("file_too_large")
+    if file_obj is not None:
+        try:
+            with Image.open(file_obj) as img:
+                img.verify()
+                if img.format not in ALLOWED_IMAGE_FORMATS:
+                    raise ValueError("invalid_mime_type")
+        except (UnidentifiedImageError, OSError):
+            raise ValueError("invalid_mime_type")
+        finally:
+            file_obj.seek(0)
 
 
 def upload_fileobj(file_obj, key, mime_type):

@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import {
+  ApiError,
   UploadDTO,
   fetchAdminUploadsList,
   updateAdminUpload,
   uploadImages
 } from "../../lib/api";
+import { toast } from "sonner";
 
 export default function AdminUploads() {
   const [files, setFiles] = useState<File[]>([]);
@@ -27,10 +29,15 @@ export default function AdminUploads() {
       setMessage("Please choose at least one file.");
       return;
     }
-    await uploadImages(files);
-    setFiles([]);
-    await load();
-    setMessage("Upload successful. Set alt text and publish below.");
+    try {
+      await uploadImages(files);
+      setFiles([]);
+      await load();
+      setMessage("Upload successful. Set alt text and publish below.");
+      toast.success("Upload successful.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action failed.");
+    }
   };
 
   const saveMeta = async (id: string, altText: string | null, published: boolean) => {
@@ -38,12 +45,17 @@ export default function AdminUploads() {
       setMessage("alt_text is required before publishing.");
       return;
     }
-    const updated = await updateAdminUpload(id, {
-      alt_text: altText?.trim() || null,
-      published
-    });
-    setItems((prev) => prev.map((x) => (x.id === id ? updated : x)));
-    setMessage("Upload metadata updated.");
+    try {
+      const updated = await updateAdminUpload(id, {
+        alt_text: altText?.trim() || null,
+        published
+      });
+      setItems((prev) => prev.map((x) => (x.id === id ? updated : x)));
+      setMessage("Upload metadata updated.");
+      toast.success("Upload metadata updated.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action failed.");
+    }
   };
 
   return (

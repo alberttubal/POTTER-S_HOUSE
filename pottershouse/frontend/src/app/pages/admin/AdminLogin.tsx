@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { adminLogin } from "../../lib/api";
 import { setToken } from "../../lib/auth";
 
@@ -17,7 +17,7 @@ export default function AdminLogin() {
     setError("");
     try {
       const res = await adminLogin(email, password);
-      const token = res?.token || res?.data?.token;
+      const token = res.token;
       if (!token) throw new Error("Missing token");
       setToken(token);
       const target = (location.state as any)?.from || "/admin";
@@ -36,9 +36,9 @@ export default function AdminLogin() {
         className="w-full max-w-md bg-white p-8 rounded-xl border border-stone-200 shadow-sm"
       >
         <div className="text-right mb-6">
-          <a href="/admin/forgot-password" className="text-sm text-[#c83d26] hover:underline">
+          <Link to="/admin/forgot-password" className="text-sm text-[#c83d26] hover:underline">
             Forgot password?
-          </a>
+          </Link>
         </div>
 
         <h1 className="text-2xl font-bold text-stone-900 mb-4">Admin Login</h1>

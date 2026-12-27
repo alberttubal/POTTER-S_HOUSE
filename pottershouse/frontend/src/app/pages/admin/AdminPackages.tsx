@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { PackageDTO, createAdminPackage, fetchAdminPackages } from "../../lib/api";
+import {
+  ApiError,
+  PackageDTO,
+  createAdminPackage,
+  deleteAdminPackage,
+  fetchAdminPackages,
+  updateAdminPackage
+} from "../../lib/api";
+import { toast } from "sonner";
 
 export default function AdminPackages() {
   const [packages, setPackages] = useState<PackageDTO[]>([]);
@@ -16,17 +24,43 @@ export default function AdminPackages() {
 
   const addPackage = async (e: React.FormEvent) => {
     e.preventDefault();
-    const created = await createAdminPackage({
-      name: name.trim(),
-      description: description.trim(),
-      price: Number(price),
-      active
-    });
-    setPackages((prev) => [created, ...prev]);
-    setName("");
-    setDescription("");
-    setPrice("");
-    setActive(true);
+    try {
+      const created = await createAdminPackage({
+        name: name.trim(),
+        description: description.trim(),
+        price: Number(price),
+        active
+      });
+      setPackages((prev) => [created, ...prev]);
+      setName("");
+      setDescription("");
+      setPrice("");
+      setActive(true);
+      toast.success("Package created.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action failed.");
+    }
+  };
+
+  const toggleActive = async (pkg: PackageDTO) => {
+    try {
+      const updated = await updateAdminPackage(pkg.id, { active: !pkg.active });
+      setPackages((prev) => prev.map((item) => (item.id === pkg.id ? updated : item)));
+      toast.success(updated.active ? "Package activated." : "Package deactivated.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action failed.");
+    }
+  };
+
+  const removePackage = async (pkg: PackageDTO) => {
+    if (!window.confirm(`Delete ${pkg.name}?`)) return;
+    try {
+      await deleteAdminPackage(pkg.id);
+      setPackages((prev) => prev.filter((item) => item.id !== pkg.id));
+      toast.success("Package deleted.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action failed.");
+    }
   };
 
   return (
@@ -51,6 +85,7 @@ export default function AdminPackages() {
               <th className="px-6 py-3">Name</th>
               <th className="px-6 py-3">Price</th>
               <th className="px-6 py-3">Active</th>
+              <th className="px-6 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-200">
@@ -59,11 +94,27 @@ export default function AdminPackages() {
                 <td className="px-6 py-3">{p.name}</td>
                 <td className="px-6 py-3">P{p.price}</td>
                 <td className="px-6 py-3">{p.active ? "Yes" : "No"}</td>
+                <td className="px-6 py-3 text-right space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(p)}
+                    className="text-sm text-[#c83d26] hover:underline"
+                  >
+                    {p.active ? "Deactivate" : "Activate"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removePackage(p)}
+                    className="text-sm text-red-600 hover:underline"
+                  >
+                    Delete
+                  </button>
+                </td>
               </tr>
             ))}
             {packages.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-6 py-6 text-center text-sm text-stone-500">
+                <td colSpan={4} className="px-6 py-6 text-center text-sm text-stone-500">
                   No packages yet.
                 </td>
               </tr>

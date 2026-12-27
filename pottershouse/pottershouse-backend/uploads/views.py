@@ -8,8 +8,7 @@ from rest_framework.response import Response
 from core.utils import error_response 
 from .models import Upload 
 from .serializers import UploadSerializer, UploadRequestSerializer 
-from .services import validate_upload, upload_fileobj, build_public_url, generate_presigned_url
-
+from .services import validate_upload, upload_fileobj, build_public_url, generate_presigned_url, sanitize_filename
 logger = logging.getLogger(__name__)
  
 class UploadCreateAdmin(generics.GenericAPIView): 
@@ -38,7 +37,7 @@ class UploadCreateAdmin(generics.GenericAPIView):
 
         for f in files:
             try:
-                validate_upload(f.content_type, f.size)
+                validate_upload(f.content_type, f.size, file_obj=f)
             except ValueError as e:
                 if str(e) == 'invalid_mime_type':
                     return error_response('invalid_file_type', 'Invalid file type', details=[], status=400)
@@ -47,7 +46,7 @@ class UploadCreateAdmin(generics.GenericAPIView):
 
         urls = []
         for index, f in enumerate(files):
-            key = f'{uuid.uuid4()}-{f.name}'
+            key = f'{uuid.uuid4()}-{sanitize_filename(f.name)}'
             alt_text = alt_texts[index]
             try:
                 upload_fileobj(f, key, f.content_type)
@@ -107,7 +106,7 @@ class UploadPresignAdmin(generics.GenericAPIView):
                 if str(e) == "file_too_large":
                     return error_response("file_too_large", "File exceeds max size", details=[], status=413)
 
-            key = str(uuid.uuid4()) + "-" + file_data["filename"]
+            key = f"{uuid.uuid4()}-{sanitize_filename(file_data['filename'])}"
             upload_url = generate_presigned_url(key, file_data["mime_type"])
             public_url = build_public_url(key)
 

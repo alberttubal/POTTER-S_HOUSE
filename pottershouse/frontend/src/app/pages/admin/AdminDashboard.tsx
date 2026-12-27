@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { BookingDTO, fetchAdminBookings } from "../../lib/api";
 
 function toReadableStatus(status: BookingDTO["workflow_status"]) {
@@ -32,6 +33,7 @@ function formatDate(value: string) {
 export default function AdminDashboard() {
   const [totalBookings, setTotalBookings] = useState(0);
   const [newBookings, setNewBookings] = useState(0);
+  const [paidBookings, setPaidBookings] = useState(0);
   const [recentBookings, setRecentBookings] = useState<BookingDTO[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,18 +43,21 @@ export default function AdminDashboard() {
     Promise.all([
       fetchAdminBookings({ page: 1, pageSize: 1 }),
       fetchAdminBookings({ page: 1, pageSize: 1, status: "new" }),
+      fetchAdminBookings({ page: 1, pageSize: 1, status: "paid" }),
       fetchAdminBookings({ page: 1, pageSize: 5 })
     ])
-      .then(([allRes, newRes, recentRes]) => {
+      .then(([allRes, newRes, paidRes, recentRes]) => {
         if (!mounted) return;
         setTotalBookings(typeof allRes.count === "number" ? allRes.count : 0);
         setNewBookings(typeof newRes.count === "number" ? newRes.count : 0);
+        setPaidBookings(typeof paidRes.count === "number" ? paidRes.count : 0);
         setRecentBookings(Array.isArray(recentRes.results) ? recentRes.results : []);
       })
       .catch(() => {
         if (!mounted) return;
         setTotalBookings(0);
         setNewBookings(0);
+        setPaidBookings(0);
         setRecentBookings([]);
       })
       .finally(() => {
@@ -87,8 +92,8 @@ export default function AdminDashboard() {
           <p className="text-3xl font-bold text-amber-500">{loading ? "..." : newBookings}</p>
         </div>
         <div className="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
-          <h3 className="text-stone-500 text-sm font-medium mb-1">Revenue (MTD)</h3>
-          <p className="text-3xl font-bold text-stone-900">P0</p>
+          <h3 className="text-stone-500 text-sm font-medium mb-1">Paid Bookings</h3>
+          <p className="text-3xl font-bold text-stone-900">{loading ? "..." : paidBookings}</p>
         </div>
       </div>
 
@@ -102,11 +107,15 @@ export default function AdminDashboard() {
           {recentBookings.length > 0 && (
             <div className="space-y-3">
               {recentBookings.map((booking) => (
-                <div key={booking.id} className="border border-stone-200 rounded-lg px-4 py-3">
+                <Link
+                  key={booking.id}
+                  to={`/admin/bookings/${booking.id}`}
+                  className="block border border-stone-200 rounded-lg px-4 py-3 hover:bg-stone-50"
+                >
                   <div className="font-medium text-stone-900">{booking.customer_name}</div>
                   <div className="text-stone-600">{formatDate(booking.event_date_start)}</div>
                   <div className="text-xs text-stone-500">{toReadableStatus(booking.workflow_status)}</div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

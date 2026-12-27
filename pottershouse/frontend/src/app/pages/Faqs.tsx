@@ -32,7 +32,7 @@ export default function Faqs() {
     <div className="py-12 bg-stone-50 min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 className="text-4xl font-extrabold text-stone-900 tracking-tight uppercase mb-4">Frequently Asked Questions</h1>
-        <p className="text-stone-600 mb-10">Answers are managed from the admin FAQ module.</p>
+        <p className="text-stone-600 mb-10">Everything you need to know about booking, menus, and event setup.</p>
 
         {loading && <p className="text-stone-600">Loading FAQs...</p>}
         {!loading && error && <p className="text-red-600">{error}</p>}

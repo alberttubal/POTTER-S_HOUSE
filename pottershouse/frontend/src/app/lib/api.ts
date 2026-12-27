@@ -113,6 +113,18 @@ export type UploadDTO = {
   updated_at: string;
 };
 
+export type AdminAuthResponse = {
+  token: string;
+  expires_in: number;
+  admin: {
+    id: string;
+    email: string;
+    full_name: string;
+    is_staff: boolean;
+    is_active: boolean;
+  };
+};
+
 type AdminBookingsQuery = {
   page?: number;
   pageSize?: number;
@@ -167,9 +179,8 @@ async function requestJson(path: string, options: RequestInit = {}, allowRefresh
     }
   }
 
-  const authHeader = options.headers
-    ? new Headers(options.headers as HeadersInit).get("Authorization")
-    : null;
+  const headers = new Headers(options.headers as HeadersInit | undefined);
+  const authHeader = headers.get("Authorization");
 
   if (
     response.status === 401 &&
@@ -182,7 +193,9 @@ async function requestJson(path: string, options: RequestInit = {}, allowRefresh
       const token = (refreshed as { token?: string } | null)?.token;
       if (token) {
         setToken(token);
-        return requestJson(path, options, false);
+        const retryHeaders = new Headers(options.headers as HeadersInit | undefined);
+        retryHeaders.set("Authorization", `Bearer ${token}`);
+        return requestJson(path, { ...options, headers: retryHeaders }, false);
       }
       clearToken();
     } catch {
@@ -245,7 +258,7 @@ export async function adminLogin(email: string, password: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password })
-  }, false);
+  }, false) as Promise<AdminAuthResponse>;
 }
 
 export async function adminRefresh() {
@@ -328,6 +341,24 @@ export async function createAdminPackage(payload: {
   }) as Promise<PackageDTO>;
 }
 
+export async function updateAdminPackage(
+  id: string,
+  payload: Partial<Pick<PackageDTO, "name" | "description" | "price" | "active">>
+) {
+  return requestJson(`/admin/packages/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(payload)
+  }) as Promise<PackageDTO>;
+}
+
+export async function deleteAdminPackage(id: string) {
+  return requestJson(`/admin/packages/${id}/`, {
+    method: "DELETE",
+    headers: { ...authHeaders() }
+  });
+}
+
 export async function fetchPublicTestimonials() {
   return requestJson("/testimonials/") as Promise<TestimonialDTO[]>;
 }
@@ -374,6 +405,42 @@ export async function createAdminTestimonial(payload: {
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(payload)
   }) as Promise<TestimonialDTO>;
+}
+
+export async function updateAdminTestimonial(
+  id: string,
+  payload: Partial<Pick<TestimonialDTO, "customer_name" | "content" | "published">>
+) {
+  return requestJson(`/admin/testimonials/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(payload)
+  }) as Promise<TestimonialDTO>;
+}
+
+export async function deleteAdminTestimonial(id: string) {
+  return requestJson(`/admin/testimonials/${id}/`, {
+    method: "DELETE",
+    headers: { ...authHeaders() }
+  });
+}
+
+export async function updateAdminFaq(
+  id: string,
+  payload: Partial<Pick<FaqDTO, "question" | "answer" | "published">>
+) {
+  return requestJson(`/admin/faqs/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(payload)
+  }) as Promise<FaqDTO>;
+}
+
+export async function deleteAdminFaq(id: string) {
+  return requestJson(`/admin/faqs/${id}/`, {
+    method: "DELETE",
+    headers: { ...authHeaders() }
+  });
 }
 
 export async function fetchPublicGallery() {

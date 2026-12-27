@@ -201,7 +201,7 @@ export default function Layout() {
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-stone-800 text-xs text-stone-500 flex flex-col md:flex-row justify-between items-center">
           <p>&copy; {new Date().getFullYear()} Potter's House Catering Services. All rights reserved.</p>
-          <p className="mt-2 md:mt-0">Design based on required spec.</p>
+          <p className="mt-2 md:mt-0">Serving quality food for every celebration.</p>
         </div>
       </footer>
     </div>

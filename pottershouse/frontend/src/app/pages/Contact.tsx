@@ -54,7 +54,6 @@ type ApiErrorDetail = {
 };
 
 
-const OWNER_WHATSAPP_E164 = "639065055942";
 const MANILA_TZ = "Asia/Manila";
 const MANILA_UTC_OFFSET_HOURS = 8;
 

@@ -224,17 +224,24 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ============================================================================
 # 10. CORS CONFIGURATION
 # ============================================================================
-CORS_ALLOWED_ORIGINS = [
+_env_cors = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+CORS_ALLOWED_ORIGINS = _env_cors or [
     "https://staging.pottershouse.example.com",
     "https://pottershouse.example.com",
 ]
 if DEBUG:
-    CORS_ALLOWED_ORIGINS += [
+    for dev_origin in [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-    ]
+    ]:
+        if dev_origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(dev_origin)
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = list(default_headers) + [

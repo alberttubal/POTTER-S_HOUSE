@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { UploadDTO, fetchPublicGallery } from "../lib/api";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 
 function resolveGalleryUrl(url: string) {
   if (!url || typeof window === "undefined") {
@@ -24,6 +25,7 @@ export default function Gallery() {
   const [images, setImages] = useState<UploadDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedImage, setSelectedImage] = useState<UploadDTO | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -65,11 +67,14 @@ export default function Gallery() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[250px]">
           {images.map((image, index) => (
-            <div
+            <button
+              type="button"
               key={image.id}
+              onClick={() => setSelectedImage(image)}
               className={`rounded-xl overflow-hidden shadow-sm group relative ${
                 index === 0 ? "md:col-span-2 md:row-span-2" : index === 3 ? "md:col-span-2" : ""
               }`}
+              aria-label={`Open ${image.alt_text || `Gallery image ${index + 1}`}`}
             >
               <img
                 src={resolveGalleryUrl(image.url)}
@@ -84,9 +89,23 @@ export default function Gallery() {
                   </svg>
                 </div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
+
+        <Dialog open={Boolean(selectedImage)} onOpenChange={(open) => !open && setSelectedImage(null)}>
+          <DialogContent className="max-w-5xl">
+            <DialogTitle>{selectedImage?.alt_text || "Gallery image"}</DialogTitle>
+            <DialogDescription className="sr-only">Expanded gallery image</DialogDescription>
+            {selectedImage && (
+              <img
+                src={resolveGalleryUrl(selectedImage.url)}
+                alt={selectedImage.alt_text || "Expanded gallery image"}
+                className="max-h-[75vh] w-full object-contain rounded-lg"
+              />
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

@@ -21,8 +21,13 @@ class UploadCreateAdminTests(APITestCase):
     def test_upload_create_includes_published_flag(self, build_public_url, upload_fileobj): 
         build_public_url.return_value = 'https://cdn.example.com/test.png' 
         upload_fileobj.return_value = None 
-        file_obj = SimpleUploadedFile('test.png', b'fake', content_type='image/png') 
- 
+        png_bytes = (
+            b"\x89PNG\r\n\x1a\n"
+            b"\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+            b"\x00\x00\x00\x0cIDATx\x9cc```\x00\x00\x00\x04\x00\x01\xf6\x17\x38U"
+            b"\x00\x00\x00\x00IEND\xaeB`\x82"
+        )
+        file_obj = SimpleUploadedFile('test.png', png_bytes, content_type='image/png') 
         resp = self.client.post(UPLOAD_URL, {'files': [file_obj]}, format='multipart') 
  
         self.assertEqual(resp.status_code, 201) 

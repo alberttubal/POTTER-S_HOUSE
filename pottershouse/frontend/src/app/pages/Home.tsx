@@ -117,7 +117,7 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-stone-900 uppercase tracking-tight">Featured Buffet Packages</h2>
             <div className="w-24 h-1 bg-[#c83d26] mx-auto mt-4 rounded-full"></div>
             <p className="mt-4 text-stone-600 max-w-2xl mx-auto">
-              These packages come directly from your backend package management.
+              Carefully curated menus for intimate gatherings and grand celebrations.
             </p>
           </div>
 

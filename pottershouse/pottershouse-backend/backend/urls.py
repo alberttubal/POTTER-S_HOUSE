@@ -79,8 +79,6 @@ public_api_patterns = [
     re_path(r'^api/v1/testimonials/?', include('testimonials.urls')),
     re_path(r'^api/v1/settings/?', include('settings_app.public_urls')),
     re_path(r'^api/v1/faqs/?', include('faqs.urls')),
-    re_path(r'^api/v1/email_outbox/?', include('email_outbox.urls')),
-    re_path(r'^api/v1/idempotency_keys/?', include('idempotency_keys.urls')),
     re_path(r'^api/v1/core/?', include('core.urls')),
 ]
 
@@ -91,7 +89,6 @@ admin_api_patterns = [
     re_path(r'^api/v1/admin/faqs/?', include('faqs.admin_urls')),
     re_path(r'^api/v1/admin/uploads/?', include('uploads.admin_urls')),
     re_path(r'^api/v1/admin/testimonials/?', include('testimonials.admin_urls')),
-    re_path(r'^api/v1/admin_users/?', include('admin_users.urls')),
     re_path(r'^api/v1/admin/settings/?', include('settings_app.urls')),
 ]
 

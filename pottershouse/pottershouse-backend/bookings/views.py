@@ -406,4 +406,4 @@ class BookingAdminDetail(generics.RetrieveUpdateAPIView):
                 suggested_alternatives=suggestions,
             )
 
-        return Response(BookingSerializer(booking).data, status=200)
+        return Response(BookingAdminSerializer(booking).data, status=200)
