@@ -187,8 +187,6 @@ All API endpoints are served under `/api/v1` (documented in `pottershouse/potter
 
 ### Option A: Docker Compose (Full Stack)
 
-> Assumes you have completed the Phase 1 setup (`.env.docker.example` and root `docker-compose.yml`).
-
 1. **Create the Docker environment file:**
    ```powershell
    Copy-Item pottershouse/pottershouse-backend/.env.docker.example pottershouse/pottershouse-backend/.env.docker
